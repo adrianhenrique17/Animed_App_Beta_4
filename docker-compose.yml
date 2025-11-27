@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./api-animed
+    container_name: animed_api
+    restart: always
+    command: ["npm", "run", "dev"]
+    ports:
+      - "3333:3333"
+    working_dir: /usr/src/app
+    volumes:
+      - ./api-animed:/usr/src/app
+      - ./api-animed/uploads:/usr/src/app/uploads
+    environment:
+      NODE_ENV: development
+
+      # BANCO
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: animed
+
+      # REDIS
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      CACHE_TTL: 60
+
+    depends_on:
+      - mysql
+      - redis
+
+  mysql:
+    image: mysql:8
+    container_name: animed_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: animed
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+
+  redis:
+    image: redis
+    container_name: animed_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  notifier:
+    build: ./animed-notifier
+    container_name: animed_notifier
+    depends_on:
+      - redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASS: ${EMAIL_PASS}
+    volumes:
+      - ./animed-notifier:/usr/src/app
+    command: ["npm", "start"]
+
+  nginx:
+    build: ./nginx
+    container_name: animed_nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  mysql_data:
+  redis_data:

@@ -1,0 +1,16 @@
+{
+  "name": "animed-notifier",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.6.0",
+    "sequelize": "^6.37.0",
+    "ioredis": "^5.3.2",
+    "node-cron": "^3.0.2",
+    "nodemailer": "6.9.8"
+  }
+}
